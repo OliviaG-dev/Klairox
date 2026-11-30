@@ -33,6 +33,14 @@ describe('mixPieOverDest', () => {
     expect(isWhiteOverlayLayer('coat')).toBe(false);
   });
 
+  it('treats only the Christmas snowflakes layer as a white marking', () => {
+    expect(isWhiteOverlayLayer('christmas-snowflakes-selle-francais')).toBe(
+      true,
+    );
+    expect(isWhiteOverlayLayer('christmas-stars-selle-francais')).toBe(false);
+    expect(isWhiteOverlayLayer('christmas-bow-selle-francais')).toBe(false);
+  });
+
   it('maps face-marking whites onto tobiano clay', () => {
     const pie = liftPieWhite(209, 205, 199);
     const marking = liftPieWhite(242, 235, 228);

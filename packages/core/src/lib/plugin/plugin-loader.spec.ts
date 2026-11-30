@@ -53,8 +53,18 @@ describe('loadPlugin', () => {
     const plugin = await loadPlugin(EXAMPLE_PLUGIN_DIR);
 
     expect(plugin.manifest.name).toBe('horse');
-    expect(plugin.manifest.layers).toHaveLength(18);
-    expect(plugin.manifest.constraints).toHaveLength(20);
+    expect(plugin.manifest.layers).toHaveLength(21);
+    expect(plugin.manifest.constraints).toHaveLength(21);
+    const christmasLayers = [
+      ['christmas-snowflakes-selle-francais', 'snowflakes'],
+      ['christmas-stars-selle-francais', 'stars'],
+      ['christmas-bow-selle-francais', 'bow'],
+    ] as const;
+    for (const [layerId, optionId] of christmasLayers) {
+      expect(
+        plugin.index.layers.get(layerId)?.options.map((o) => o.id),
+      ).toEqual([optionId]);
+    }
     expect(plugin.index.layers.get('markings')?.options).toHaveLength(10);
     expect(plugin.index.layers.get('markings-foal')?.options).toHaveLength(10);
     expect(plugin.index.layers.get('markings-lusitano')?.options).toHaveLength(

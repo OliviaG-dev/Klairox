@@ -832,6 +832,45 @@
       ]
     },
     {
+      "id": "christmas-snowflakes-selle-francais",
+      "title": "Noël – Flocons",
+      "order": 35,
+      "dependsOn": ["coat-selle-francais"],
+      "options": [
+        {
+          "id": "snowflakes",
+          "title": "Flocons",
+          "asset": "layers/christmas-selle-francais/snowflakes.png"
+        }
+      ]
+    },
+    {
+      "id": "christmas-stars-selle-francais",
+      "title": "Noël – Étoiles",
+      "order": 60,
+      "dependsOn": ["coat-selle-francais"],
+      "options": [
+        {
+          "id": "stars",
+          "title": "Étoiles",
+          "asset": "layers/christmas-selle-francais/stars.png"
+        }
+      ]
+    },
+    {
+      "id": "christmas-bow-selle-francais",
+      "title": "Noël – Nœud",
+      "order": 62,
+      "dependsOn": ["coat-selle-francais"],
+      "options": [
+        {
+          "id": "bow",
+          "title": "Nœud",
+          "asset": "layers/christmas-selle-francais/bow.png"
+        }
+      ]
+    },
+    {
       "id": "mane",
       "title": "Mane",
       "order": 40,
@@ -1077,6 +1116,18 @@
       "description": "The grey Paint Horse head does not match the shared bald face, so that marking stays inactive",
       "when": { "coat-paint-horse": "grey" },
       "disable": ["markings-paint-horse:bald"]
+    },
+    {
+      "id": "christmas-selle-francais-only",
+      "description": "Christmas decorations are authored for the Selle Français silhouette only",
+      "when": {
+        "body": ["standard", "foal", "lusitano", "arabian", "paint-horse"]
+      },
+      "hide": [
+        "christmas-snowflakes-selle-francais",
+        "christmas-stars-selle-francais",
+        "christmas-bow-selle-francais"
+      ]
     },
     {
       "id": "armor-hides-markings",

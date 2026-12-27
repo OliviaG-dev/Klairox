@@ -49,7 +49,6 @@ const COATS = [
   'cream',
 ];
 
-/** Arabian has no palomino or cream. */
 const ARABIAN_COATS = [
   'bay',
   'bay-brun',
@@ -57,7 +56,9 @@ const ARABIAN_COATS = [
   'chestnut',
   'grey',
   'roan',
+  'palomino',
   'isabelle',
+  'cream',
 ];
 
 const MARKINGS = [

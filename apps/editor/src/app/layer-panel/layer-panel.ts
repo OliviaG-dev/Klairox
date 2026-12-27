@@ -6,7 +6,11 @@ interface PanelLayer {
   readonly title?: string;
 }
 
-/** Drop a hidden layer when another layer with the same title is shown, or when an earlier hidden twin already represents the group. */
+/**
+ * Drop a hidden layer when another layer with the same title is shown,
+ * when an earlier hidden twin already represents the group, or when a
+ * Christmas overlay does not apply to the current build.
+ */
 export function visiblePanelLayers<T extends PanelLayer>(
   layers: readonly T[],
   isHidden: (layerId: string) => boolean,
@@ -14,6 +18,10 @@ export function visiblePanelLayers<T extends PanelLayer>(
   return layers.filter((layer) => {
     if (!isHidden(layer.id)) {
       return true;
+    }
+
+    if (layer.id.startsWith('christmas-')) {
+      return false;
     }
 
     const title = layer.title ?? layer.id;

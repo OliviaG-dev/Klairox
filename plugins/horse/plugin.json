@@ -286,9 +286,21 @@
           "tags": ["dark"]
         },
         {
+          "id": "palomino",
+          "title": "Palomino",
+          "asset": "layers/coat-arabian/palomino.png",
+          "tags": ["light"]
+        },
+        {
           "id": "isabelle",
           "title": "Isabelle",
           "asset": "layers/coat-arabian/isabelle.png",
+          "tags": ["light"]
+        },
+        {
+          "id": "cream",
+          "title": "Cream",
+          "asset": "layers/coat-arabian/cream.png",
           "tags": ["light"]
         }
       ]

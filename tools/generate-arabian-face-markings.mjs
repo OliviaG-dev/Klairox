@@ -140,48 +140,107 @@ function blazeCenter(y) {
   );
 }
 
+/**
+ * Blaze axis on the front of the face: forehead, then the nasal ridge,
+ * down to the tip of the nose. It stays on the bridge and does
+ * not slide onto the cheek. The thin blaze and the stripe use this axis too.
+ */
+function blazeFaceCenter(y) {
+  const pts = [
+    [136, 227],
+    [155, 223],
+    [175, 214],
+    [200, 197],
+    [225, 173],
+    [248, 152],
+    [262, 147],
+    [274, 143],
+    [286, 149],
+    [296, 157],
+    [304, 165],
+  ];
+  if (y <= pts[0][0]) return pts[0][1];
+  if (y >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [y0, x0] = pts[i - 1];
+    const [y1, x1] = pts[i];
+    if (y <= y1) {
+      const u = (y - y0) / (y1 - y0);
+      return x0 + (x1 - x0) * u;
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+function blazeSlope(y) {
+  return (blazeFaceCenter(y + 2) - blazeFaceCenter(y - 2)) / 4;
+}
+
+/** Distance from the head axis, measured across the face rather than in x. */
+function blazeAcross(x, y) {
+  return (blazeFaceCenter(y) - x) / Math.hypot(1, blazeSlope(y));
+}
+
 function blazeCoverage(x, y) {
-  if (y < 126 || y > 328) return 0;
-  const t = clamp((y - 136) / (308 - 136));
+  if (y < 126 || y > 306) return 0;
+  const t = clamp((y - 136) / (272 - 136));
   const crown = smoothstep(0.05, 0.2, t);
-  const shaft = smoothstep(198, 216, y) * (1 - smoothstep(272, 296, y));
-  const half = (12 + 8 * crown) * (1 - t * 0.22) * (1 - 0.34 * shaft);
-  const swing = 0.8;
-  const nearNostril = smoothstep(0.62, 0.92, t);
+  const shaft = smoothstep(198, 216, y);
+  const tip = smoothstep(228, 294, y);
+  const half =
+    (9 + 6 * crown) * (1 - t * 0.16) * (1 - 0.5 * shaft) * (1 - 0.62 * tip);
+  const swing = 5.6;
+  const nearEnd = smoothstep(0.82, 1, t);
   const nearEye = Math.exp(-(((y - 186) / 36) ** 2));
-  const neck =
-    -(
-      half * (1 - 0.72 * nearNostril) * (1 - 0.42 * nearEye) +
-      (fbm(t * 2.2, 1.1) - 0.5) * swing
-    ) +
-    Math.exp(-(((y - 278) / 22) ** 2)) * 12;
-  const nose = half + (fbm(t * 2.1, 6.3) - 0.5) * swing;
-  const s = blazeCenter(y) - x;
+  const wander =
+    (fbm(t * 3.6, 2.2) - 0.5) * 4.6 + (fbm(t * 9.4, 5.1) - 0.5) * 2.6;
+  const neckJag =
+    (fbm(t * 7.2, 1.6) - 0.5) * 4.4 + (fbm(t * 13.5, 3.8) - 0.5) * 2.1;
+  const noseJag =
+    (fbm(t * 6.8, 8.4) - 0.5) * 4.4 + (fbm(t * 12.8, 9.6) - 0.5) * 2.1;
+  const neck = -(
+    half * (1 - 0.22 * nearEnd) * (1 - 0.42 * nearEye) +
+    (fbm(t * 2.4, 1.1) - 0.5) * swing +
+    neckJag
+  );
+  const nose =
+    half * (1 - 0.34 * tip) + (fbm(t * 2.3, 6.3) - 0.5) * swing + noseJag;
+  const s = blazeAcross(x, y) - wander;
   const band =
-    y >= 150 && y <= 322
+    y >= 150 && y <= 276
       ? Math.min(
-          smoothstep(neck - 6, neck + 5, s),
-          1 - smoothstep(nose - 5, nose + 6, s),
+          smoothstep(neck - 4, neck + 3, s),
+          1 - smoothstep(nose - 3, nose + 4, s),
         )
       : 0;
-  const lip = 1 - smoothstep(302, 322, y + (fbm(s * 0.35, 4.2) - 0.5) * 12);
-  const fringe = (fbm(x * 0.22, y * 0.18) - 0.5) * 0.12;
-  const cap = Math.hypot((blazeCenter(146) - x) / 16, (y - 146) / 18) + fringe;
+  const end = 1 - smoothstep(258, 274, y + (fbm(s * 0.7, 4.2) - 0.5) * 10);
+  const fringe = (fbm(x * 0.36, y * 0.31) - 0.5) * 0.48;
+  const slope = blazeSlope(146);
+  const norm = Math.hypot(1, slope);
+  const dx = x - blazeFaceCenter(146);
+  const dy = y - 146;
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  const cap = Math.hypot(across / 12, along / 14) + fringe;
   const dome = 1 - smoothstep(0.68, 1.02, cap);
-  let cov = Math.max(band * lip, dome);
-  if (x > blazeCenter(y)) {
-    const past = smoothstep(2, 16, x - blazeCenter(y));
-    cov *= 1 - 0.7 * nearEye * past;
+  let cov = Math.max(band * end, dome);
+  if (x > blazeFaceCenter(y)) {
+    const past = smoothstep(2, 16, -blazeAcross(x, y));
+    cov *= 1 - 0.78 * nearEye * past;
   }
+  // The opening stays dark so the stripe passes on the front of the nose.
+  const nostril =
+    Math.hypot((x - 170) / 12, (y - 258) / 11) +
+    (fbm(x * 0.34, y * 0.29) - 0.5) * 0.28;
+  cov *= smoothstep(0.78, 1.12, nostril);
+  if (y > 276) return 0;
   return cov;
 }
 
 function thinBlazeCoverage(x, y) {
   if (y > 266) return 0;
-  const c = blazeCenter(y);
-  const groove = Math.exp(-(((y - 248) / 8) ** 2));
-  const inset = x < c ? groove * 10 : 0;
-  const cov = blazeCoverage(c + (x - c) * 2.2 - inset, y);
+  const c = blazeFaceCenter(y);
+  const cov = blazeCoverage(c + (x - c) * 2.2, y);
   return cov * (1 - smoothstep(246, 264, y));
 }
 
@@ -194,9 +253,8 @@ function stripeDash(x, y, y0, y1, shift, lean, inner) {
   const half = (2.2 + 6.2 * swell) * pinch;
   const neck = -(half * (0.55 + 0.7 * fbm(u * 3.4, 4.1)));
   const nose = half * (0.5 + 0.75 * fbm(u * 3.1, 8.6));
-  const yy = Math.max(y0, Math.min(y1, y));
   const wander = (fbm(u * 1.7, y0 * 0.02) - 0.5) * 1.6;
-  const s = blazeCenter(yy) - x - shift - wander;
+  const s = blazeAcross(x, y) - shift - wander;
   const across = Math.min(
     smoothstep(neck - 2.3, neck + 1.7, s),
     1 - smoothstep(nose - 1.7, nose + 2.3, s),
@@ -216,20 +274,20 @@ function stripeDash(x, y, y0, y1, shift, lean, inner) {
 function stripeCoverage(x, y) {
   return Math.max(
     stripeDash(x, y, 138, 186, 0, 0, 'bottom'),
-    stripeDash(x, y, 224, 258, 8, 0, 'top'),
+    stripeDash(x, y, 224, 258, 0, 0, 'top'),
   );
 }
 
 function starCoverage(x, y) {
   const cy = 154;
-  const cx = blazeCenter(cy) - 10;
+  const cx = blazeFaceCenter(cy) - 4;
   if (y < 128) return 0;
   const dx = x - cx;
   const dy = y - cy;
   const ang = Math.atan2(dy, dx);
-  const arms = [-0.9, 0.25, 1.15, 2.15, -2.2];
-  const reach = [6.5, 10, 8.1, 5.3, 3.4];
-  const wide = [0.72, 0.85, 0.68, 0.6, 0.5];
+  const arms = [-1.72, -0.28, 0.62, 1.78, 2.68];
+  const reach = [6.0, 8.4, 10.2, 7.1, 6.4];
+  const wide = [0.7, 0.62, 0.74, 0.58, 0.66];
   let arm = 0;
   for (let i = 0; i < arms.length; i++) {
     let delta = Math.abs(ang - arms[i]);
@@ -238,101 +296,102 @@ function starCoverage(x, y) {
     const lobe = Math.cos(t * Math.PI * 0.5);
     arm = Math.max(arm, lobe * lobe * reach[i]);
   }
-  const radius = 9.6 + arm + smoothstep(0, 10, dx) * 1.8;
+  const jag =
+    (fbm(Math.cos(ang) * 1.2 + 1.6, Math.sin(ang) * 1.2 + 2.4) - 0.5) * 0.7 +
+    (fbm(x * 0.06 + 2.2, y * 0.07 + 4.1) - 0.5) * 0.3;
+  const radius = 9.4 + arm + jag;
   const d = Math.hypot(dx, dy);
-  return 1 - smoothstep(radius - 3.4, radius + 3.6, d);
+  return 1 - smoothstep(radius - 2.6, radius + 2.2, d);
 }
 
 function diamondCoverage(x, y) {
   const cy = 154;
-  const cx = blazeCenter(cy);
+  const cx = blazeFaceCenter(cy);
   if (y < 128) return 0;
+  const slope = blazeSlope(cy);
+  const norm = Math.hypot(1, slope);
   const dx = x - cx;
   const dy = y - cy;
-  const ang = Math.atan2(dy, dx);
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  const ang = Math.atan2(along, across);
   const wobble =
     (fbm(Math.cos(ang) * 2.4 + 2, Math.sin(ang) * 2.4 + 5) - 0.5) * 0.42 +
     (fbm(Math.cos(ang) * 5.5, Math.sin(ang) * 5.5 + 1) - 0.5) * 0.18;
-  const d = Math.abs(dx) / 16 + Math.abs(dy) / 21 + wobble;
+  const d = Math.abs(across) / 16 + Math.abs(along) / 21 + wobble;
   return 1 - smoothstep(0.82, 1.06, d);
 }
 
 function heartCoverage(x, y) {
-  const cy = 152;
-  const cx = blazeCenter(cy);
+  const cy = 154;
+  const cx = blazeFaceCenter(cy) - 6;
   if (y < 126) return 0;
+  const slope = blazeSlope(cy);
+  const norm = Math.hypot(1, slope);
   const dx = x - cx;
   const dy = y - cy;
-  const ang = Math.atan2(dy, dx);
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  const ang = Math.atan2(along, across);
   const wobble =
-    (fbm(Math.cos(ang) * 2.2 + 1.2, Math.sin(ang) * 2.2 + 4) - 0.5) * 0.55 +
-    (fbm(Math.cos(ang) * 6.4, Math.sin(ang) * 6.4 + 2) - 0.5) * 0.28;
-  const left = Math.hypot((dx + 6.2) / 8.4, (dy + 5.1) / 7.6) + wobble;
-  const right = Math.hypot((dx - 9.2) / 12.4, (dy + 1.4) / 10.2) + wobble * 0.7;
+    (fbm(Math.cos(ang) * 2.8 + 1.2, Math.sin(ang) * 2.8 + 4) - 0.5) * 0.72 +
+    (fbm(Math.cos(ang) * 7.1, Math.sin(ang) * 7.1 + 2) - 0.5) * 0.36 +
+    (fbm(across * 0.26 + 3, along * 0.29 + 5) - 0.5) * 0.18;
+  const left = Math.hypot((across + 4.2) / 5.7, (along + 3.5) / 5.2) + wobble;
+  const right =
+    Math.hypot((across - 6.3) / 8.4, (along + 1.0) / 6.9) + wobble * 0.75;
   const lobes = Math.max(
-    1 - smoothstep(0.58, 1.12, left),
-    1 - smoothstep(0.55, 1.16, right),
+    1 - smoothstep(0.56, 1.14, left),
+    1 - smoothstep(0.53, 1.18, right),
   );
-  const sway = (fbm(dy * 0.35, 2.2) - 0.5) * 6;
+  const sway = (fbm(along * 0.42, 2.2) - 0.5) * 4.2;
   const taper =
-    13 * (1 - clamp((dy + 0.4) / 22)) + (fbm(dy * 0.5, 7) - 0.5) * 4;
+    8.8 * (1 - clamp((along + 0.3) / 15)) + (fbm(along * 0.62, 7) - 0.5) * 3.2;
   const point =
-    dy > -1 && dy < 24
-      ? 1 - smoothstep(taper - 3, taper + 2.4, Math.abs(dx + dy * 0.28 + sway))
+    along > -0.6 && along < 16
+      ? 1 -
+        smoothstep(
+          taper - 2.2,
+          taper + 1.8,
+          Math.abs(across + along * 0.28 + sway),
+        )
       : 0;
-  return Math.max(lobes, point * (1 - smoothstep(16, 24, dy)));
+  return Math.max(lobes, point * (1 - smoothstep(11, 16, along)));
 }
 
 function snipCoverage(x, y) {
-  const cy = 276;
-  const cx = blazeCenter(cy) - 10;
+  const cy = 266;
+  const cx = blazeFaceCenter(cy) + 9;
+  const slope = blazeSlope(cy);
+  const norm = Math.hypot(1, slope);
   const dx = x - cx;
   const dy = y - cy;
-  if (dy < -22 || dy > 18) return 0;
-  const u = (dy + 22) / 40;
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  if (along < -18 || along > 16) return 0;
+  const u = (along + 18) / 34;
   const half =
-    3.4 + 7.4 * fbm(u * 2.4, 3.3) + 2.5 * Math.sin(u * Math.PI * 1.7);
+    3.2 + 6.2 * fbm(u * 2.4, 3.3) + 2.2 * Math.sin(u * Math.PI * 1.7);
   const neck = -(half * (0.65 + 0.5 * fbm(u * 3.1, 1.4)));
   const nose = half * (0.55 + 0.6 * fbm(u * 2.7, 8.2));
-  const across = Math.min(
-    smoothstep(neck - 1.8, neck + 1.2, -dx),
-    1 - smoothstep(nose - 1.2, nose + 1.8, -dx),
+  const side = Math.min(
+    smoothstep(neck - 1.8, neck + 1.2, -across),
+    1 - smoothstep(nose - 1.2, nose + 1.8, -across),
   );
-  const end = (fbm(dx * 0.26, 5.5) - 0.5) * 5.4;
-  const along =
-    smoothstep(-22, -14, dy + end) * (1 - smoothstep(12, 18, dy - end * 0.6));
-  const cap = Math.hypot(dx / 12, (dy + 18) / 10);
-  const roundTop = dy < -12 ? 1 - smoothstep(0.55, 1.08, cap) : 1;
-  return across * along * roundTop;
+  const end = (fbm(across * 0.26, 5.5) - 0.5) * 4.6;
+  const span =
+    smoothstep(-18, -12, along + end) *
+    (1 - smoothstep(10, 16, along - end * 0.6));
+  const cap = Math.hypot(across / 11, (along + 14) / 9);
+  const roundTop = along < -10 ? 1 - smoothstep(0.55, 1.08, cap) : 1;
+  const nostril =
+    Math.hypot((x - 170) / 12, (y - 258) / 11) +
+    (fbm(x * 0.34, y * 0.29) - 0.5) * 0.28;
+  return side * span * roundTop * smoothstep(0.78, 1.12, nostril);
 }
 
 function starSnipCoverage(x, y) {
-  const cy = 154;
-  const cx = blazeCenter(cy) - 8;
-  let top = 0;
-  if (y >= 110) {
-    const dx = x - cx;
-    const dy = y - cy;
-    const ang = Math.atan2(dy, dx);
-    const arms = [-1.4, 0.02, 1.55, 2.28, -2.15];
-    const reach = [11, 19, 13, 16, 7];
-    const wide = [0.72, 0.78, 0.7, 0.64, 0.58];
-    let arm = 0;
-    for (let i = 0; i < arms.length; i++) {
-      let delta = Math.abs(ang - arms[i]);
-      if (delta > Math.PI) delta = Math.PI * 2 - delta;
-      const t = clamp(delta / wide[i]);
-      const lobe = Math.cos(t * Math.PI * 0.5);
-      arm = Math.max(arm, lobe * lobe * reach[i]);
-    }
-    const radius =
-      8 +
-      arm * (0.72 + 0.55 * fbm(Math.cos(ang) * 2.2 + 3, Math.sin(ang) * 2.2)) +
-      (fbm(ang * 3.4 + 1, 4.2) - 0.5) * 4.5;
-    const d = Math.hypot(dx, dy);
-    top = 1 - smoothstep(radius - 2.2, radius + 2.4, d);
-  }
-  return Math.max(top, snipCoverage(x, y));
+  return Math.max(starCoverage(x, y), snipCoverage(x, y));
 }
 
 function baldCoverage(x, y) {
@@ -364,19 +423,25 @@ function baldCoverage(x, y) {
 
 function crescentCoverage(x, y) {
   const cy = 154;
-  const cx = blazeCenter(cy);
-  if (y < 120) return 0;
+  const cx = blazeFaceCenter(cy);
+  if (y < 128) return 0;
+  const slope = blazeSlope(cy);
+  const norm = Math.hypot(1, slope);
   const dx = x - cx;
   const dy = y - cy;
-  const ang = Math.atan2(dy, dx);
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  const ang = Math.atan2(along, across);
   const wobble =
-    (fbm(Math.cos(ang) * 2.4 + 3, Math.sin(ang) * 2.4 + 2) - 0.5) * 0.28 +
-    (fbm(Math.cos(ang) * 5.2, Math.sin(ang) * 5.2 + 1) - 0.5) * 0.12;
-  const outer = Math.hypot(dx / 20, dy / 16.5) + wobble;
+    (fbm(Math.cos(ang) * 3.1 + 3, Math.sin(ang) * 3.1 + 2) - 0.5) * 0.52 +
+    (fbm(Math.cos(ang) * 7.4, Math.sin(ang) * 7.4 + 1) - 0.5) * 0.24 +
+    (fbm(across * 0.28 + 4, along * 0.31 + 7) - 0.5) * 0.18;
+  const horn = 1 + (fbm(ang * 2.1 + 2.4, 3.1) - 0.5) * 0.38;
+  const outer = Math.hypot(across / (13.4 * horn), along / 11.1) + wobble;
   const inner =
-    Math.hypot((dx - 7.4) / 14.5, (dy - 1.4) / 12.2) + wobble * 0.35;
+    Math.hypot((across - 5.0) / 9.6, (along - 0.9) / 8.1) + wobble * 0.7;
   return clamp(
-    1 - smoothstep(0.72, 1.05, outer) - (1 - smoothstep(0.55, 0.98, inner)),
+    1 - smoothstep(0.7, 1.08, outer) - (1 - smoothstep(0.52, 1.02, inner)),
   );
 }
 
@@ -436,13 +501,23 @@ function paint(id, bay, width, height) {
         g += 20 * spec;
         b += 16 * spec;
       }
+      const nosePink =
+        smoothstep(226, 258, y) *
+        (0.58 + 0.42 * fbm(x * 0.11, y * 0.13)) *
+        (0.72 + 0.28 * smoothstep(-6, 10, blazeFaceCenter(y) - x));
       const pink =
-        id === 'bald'
-          ? smoothstep(226, 318, y) *
-            (0.78 + 0.22 * smoothstep(-10, 16, blazeX(y) - x)) *
-            (0.88 + 0.12 * fbm(x * 0.08, y * 0.1))
-          : smoothstep(0.78, 0.92, (y - Y_FORE) / (Y_LIP - Y_FORE)) *
-            (0.55 + 0.45 * smoothstep(0, 9, blazeX(y) - x + 6));
+        id === 'blaze' ||
+        id === 'thin-blaze' ||
+        id === 'stripe' ||
+        id === 'snip' ||
+        id === 'star-snip'
+          ? nosePink
+          : id === 'bald'
+            ? smoothstep(226, 318, y) *
+              (0.78 + 0.22 * smoothstep(-10, 16, blazeX(y) - x)) *
+              (0.88 + 0.12 * fbm(x * 0.08, y * 0.1))
+            : smoothstep(0.78, 0.92, (y - Y_FORE) / (Y_LIP - Y_FORE)) *
+              (0.55 + 0.45 * smoothstep(0, 9, blazeX(y) - x + 6));
       if (
         id === 'blaze' ||
         id === 'bald' ||
@@ -468,8 +543,24 @@ function paint(id, bay, width, height) {
       out[i + 3] = Math.round(clamp(alpha, 0, 1) * 255);
     }
   }
-  const once = blurEdge(out, width, height);
-  return id === 'blaze' ? blurEdge(once, width, height) : once;
+  const painted = blurEdge(out, width, height);
+  if (
+    id !== 'blaze' &&
+    id !== 'thin-blaze' &&
+    id !== 'stripe' &&
+    id !== 'star' &&
+    id !== 'diamond' &&
+    id !== 'heart' &&
+    id !== 'snip' &&
+    id !== 'star-snip' &&
+    id !== 'crescent'
+  )
+    return painted;
+  for (let p = 0; p < width * height; p++) {
+    const i = p * 4;
+    if (bay[i + 3] < 40) painted[i + 3] = 0;
+  }
+  return painted;
 }
 
 function blurEdge(src, width, height) {

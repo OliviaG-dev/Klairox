@@ -140,39 +140,100 @@ function blazeCenter(y) {
   );
 }
 
+/**
+ * Blaze axis on the front of the face: forehead, then the nasal ridge,
+ * down to the tip of the nose. It stays on the bridge and does
+ * not slide onto the cheek. Other markings keep blazeCenter.
+ */
+function blazeFaceCenter(y) {
+  const pts = [
+    [136, 227],
+    [155, 223],
+    [175, 214],
+    [200, 197],
+    [225, 173],
+    [248, 152],
+    [262, 147],
+    [274, 143],
+    [286, 149],
+    [296, 157],
+    [304, 165],
+  ];
+  if (y <= pts[0][0]) return pts[0][1];
+  if (y >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [y0, x0] = pts[i - 1];
+    const [y1, x1] = pts[i];
+    if (y <= y1) {
+      const u = (y - y0) / (y1 - y0);
+      return x0 + (x1 - x0) * u;
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+function blazeSlope(y) {
+  return (blazeFaceCenter(y + 2) - blazeFaceCenter(y - 2)) / 4;
+}
+
+/** Distance from the head axis, measured across the face rather than in x. */
+function blazeAcross(x, y) {
+  return (blazeFaceCenter(y) - x) / Math.hypot(1, blazeSlope(y));
+}
+
 function blazeCoverage(x, y) {
-  if (y < 126 || y > 328) return 0;
-  const t = clamp((y - 136) / (308 - 136));
+  if (y < 126 || y > 306) return 0;
+  const t = clamp((y - 136) / (272 - 136));
   const crown = smoothstep(0.05, 0.2, t);
-  const shaft = smoothstep(198, 216, y) * (1 - smoothstep(272, 296, y));
-  const half = (12 + 8 * crown) * (1 - t * 0.22) * (1 - 0.34 * shaft);
-  const swing = 0.8;
-  const nearNostril = smoothstep(0.62, 0.92, t);
+  const shaft = smoothstep(198, 216, y);
+  const tip = smoothstep(228, 294, y);
+  const half =
+    (9 + 6 * crown) * (1 - t * 0.16) * (1 - 0.5 * shaft) * (1 - 0.62 * tip);
+  const swing = 5.6;
+  const nearEnd = smoothstep(0.82, 1, t);
   const nearEye = Math.exp(-(((y - 186) / 36) ** 2));
-  const neck =
-    -(
-      half * (1 - 0.72 * nearNostril) * (1 - 0.42 * nearEye) +
-      (fbm(t * 2.2, 1.1) - 0.5) * swing
-    ) +
-    Math.exp(-(((y - 278) / 22) ** 2)) * 12;
-  const nose = half + (fbm(t * 2.1, 6.3) - 0.5) * swing;
-  const s = blazeCenter(y) - x;
+  const wander =
+    (fbm(t * 3.6, 2.2) - 0.5) * 4.6 + (fbm(t * 9.4, 5.1) - 0.5) * 2.6;
+  const neckJag =
+    (fbm(t * 7.2, 1.6) - 0.5) * 4.4 + (fbm(t * 13.5, 3.8) - 0.5) * 2.1;
+  const noseJag =
+    (fbm(t * 6.8, 8.4) - 0.5) * 4.4 + (fbm(t * 12.8, 9.6) - 0.5) * 2.1;
+  const neck = -(
+    half * (1 - 0.22 * nearEnd) * (1 - 0.42 * nearEye) +
+    (fbm(t * 2.4, 1.1) - 0.5) * swing +
+    neckJag
+  );
+  const nose =
+    half * (1 - 0.34 * tip) + (fbm(t * 2.3, 6.3) - 0.5) * swing + noseJag;
+  const s = blazeAcross(x, y) - wander;
   const band =
-    y >= 150 && y <= 322
+    y >= 150 && y <= 276
       ? Math.min(
-          smoothstep(neck - 6, neck + 5, s),
-          1 - smoothstep(nose - 5, nose + 6, s),
+          smoothstep(neck - 4, neck + 3, s),
+          1 - smoothstep(nose - 3, nose + 4, s),
         )
       : 0;
-  const lip = 1 - smoothstep(302, 322, y + (fbm(s * 0.35, 4.2) - 0.5) * 12);
-  const fringe = (fbm(x * 0.22, y * 0.18) - 0.5) * 0.12;
-  const cap = Math.hypot((blazeCenter(146) - x) / 16, (y - 146) / 18) + fringe;
+  const end = 1 - smoothstep(258, 274, y + (fbm(s * 0.7, 4.2) - 0.5) * 10);
+  const fringe = (fbm(x * 0.36, y * 0.31) - 0.5) * 0.48;
+  const slope = blazeSlope(146);
+  const norm = Math.hypot(1, slope);
+  const dx = x - blazeFaceCenter(146);
+  const dy = y - 146;
+  const along = (dx * slope + dy) / norm;
+  const across = (dx - dy * slope) / norm;
+  const cap = Math.hypot(across / 12, along / 14) + fringe;
   const dome = 1 - smoothstep(0.68, 1.02, cap);
-  let cov = Math.max(band * lip, dome);
-  if (x > blazeCenter(y)) {
-    const past = smoothstep(2, 16, x - blazeCenter(y));
-    cov *= 1 - 0.7 * nearEye * past;
+  let cov = Math.max(band * end, dome);
+  if (x > blazeFaceCenter(y)) {
+    const past = smoothstep(2, 16, -blazeAcross(x, y));
+    cov *= 1 - 0.78 * nearEye * past;
   }
+  // The opening stays dark so the stripe passes on the front of the nose.
+  const nostril =
+    Math.hypot((x - 170) / 12, (y - 258) / 11) +
+    (fbm(x * 0.34, y * 0.29) - 0.5) * 0.28;
+  cov *= smoothstep(0.78, 1.12, nostril);
+  if (y > 276) return 0;
   return cov;
 }
 
@@ -437,12 +498,16 @@ function paint(id, bay, width, height) {
         b += 16 * spec;
       }
       const pink =
-        id === 'bald'
-          ? smoothstep(226, 318, y) *
-            (0.78 + 0.22 * smoothstep(-10, 16, blazeX(y) - x)) *
-            (0.88 + 0.12 * fbm(x * 0.08, y * 0.1))
-          : smoothstep(0.78, 0.92, (y - Y_FORE) / (Y_LIP - Y_FORE)) *
-            (0.55 + 0.45 * smoothstep(0, 9, blazeX(y) - x + 6));
+        id === 'blaze'
+          ? smoothstep(226, 258, y) *
+            (0.58 + 0.42 * fbm(x * 0.11, y * 0.13)) *
+            (0.72 + 0.28 * smoothstep(-6, 10, blazeFaceCenter(y) - x))
+          : id === 'bald'
+            ? smoothstep(226, 318, y) *
+              (0.78 + 0.22 * smoothstep(-10, 16, blazeX(y) - x)) *
+              (0.88 + 0.12 * fbm(x * 0.08, y * 0.1))
+            : smoothstep(0.78, 0.92, (y - Y_FORE) / (Y_LIP - Y_FORE)) *
+              (0.55 + 0.45 * smoothstep(0, 9, blazeX(y) - x + 6));
       if (
         id === 'blaze' ||
         id === 'bald' ||
@@ -468,8 +533,13 @@ function paint(id, bay, width, height) {
       out[i + 3] = Math.round(clamp(alpha, 0, 1) * 255);
     }
   }
-  const once = blurEdge(out, width, height);
-  return id === 'blaze' ? blurEdge(once, width, height) : once;
+  const painted = blurEdge(out, width, height);
+  if (id !== 'blaze') return painted;
+  for (let p = 0; p < width * height; p++) {
+    const i = p * 4;
+    if (bay[i + 3] < 40) painted[i + 3] = 0;
+  }
+  return painted;
 }
 
 function blurEdge(src, width, height) {

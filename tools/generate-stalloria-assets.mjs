@@ -180,6 +180,26 @@ function buildJobs() {
     }
   }
 
+  // Friesian coats include mane and tail. There is no pie overlay.
+  const FRIESIAN_COATS = [
+    'black',
+    'bay',
+    'bay-brun',
+    'chestnut',
+    'grey',
+    'roan',
+  ];
+  for (const coat of FRIESIAN_COATS) {
+    for (const marking of MARKING_CHOICES) {
+      const markId = marking ?? 'none';
+      const name = `stalloria-friesian-${coat}-pie-none-mark-${markId}`;
+      /** @type {Record<string, string>} */
+      const selection = { body: 'friesian', 'coat-friesian': coat };
+      if (marking) selection['markings-friesian'] = marking;
+      jobs.push({ name, selection });
+    }
+  }
+
   // Arabian coats include mane and tail. There is no pie overlay.
   const ARABIAN_MARKINGS = MARKING_CHOICES.filter(
     (marking) => marking !== 'bald',

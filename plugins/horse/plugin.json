@@ -46,6 +46,11 @@
           "id": "paint-horse",
           "title": "Paint Horse",
           "asset": "layers/body/paint-horse.png"
+        },
+        {
+          "id": "friesian",
+          "title": "Frison",
+          "asset": "layers/body/friesian.png"
         }
       ]
     },
@@ -412,6 +417,52 @@
           "title": "Cream",
           "asset": "layers/coat-paint-horse/cream.png",
           "tags": ["light"]
+        }
+      ]
+    },
+    {
+      "id": "coat-friesian",
+      "title": "Coat",
+      "order": 20,
+      "required": true,
+      "dependsOn": ["body"],
+      "opacity": 1,
+      "blendMode": "normal",
+      "options": [
+        {
+          "id": "black",
+          "title": "Black",
+          "asset": "layers/coat-friesian/black.png",
+          "tags": ["dark"]
+        },
+        {
+          "id": "bay",
+          "title": "Bay",
+          "asset": "layers/coat-friesian/bay.png",
+          "tags": ["dark"]
+        },
+        {
+          "id": "bay-brun",
+          "title": "Bay-brun",
+          "asset": "layers/coat-friesian/bay-brun.png",
+          "tags": ["dark"]
+        },
+        {
+          "id": "chestnut",
+          "title": "Chestnut",
+          "asset": "layers/coat-friesian/chestnut.png"
+        },
+        {
+          "id": "grey",
+          "title": "Grey",
+          "asset": "layers/coat-friesian/grey.png",
+          "tags": ["light"]
+        },
+        {
+          "id": "roan",
+          "title": "Roan",
+          "asset": "layers/coat-friesian/roan.png",
+          "tags": ["dark"]
         }
       ]
     },
@@ -844,6 +895,64 @@
       ]
     },
     {
+      "id": "markings-friesian",
+      "title": "Face markings",
+      "order": 30,
+      "dependsOn": ["coat-friesian"],
+      "options": [
+        {
+          "id": "blaze",
+          "title": "Blaze (liste)",
+          "asset": "layers/markings/Friesian/blaze.png"
+        },
+        {
+          "id": "thin-blaze",
+          "title": "Thin blaze (fine liste)",
+          "asset": "layers/markings/Friesian/thin-blaze.png"
+        },
+        {
+          "id": "stripe",
+          "title": "Stripe (race)",
+          "asset": "layers/markings/Friesian/stripe.png"
+        },
+        {
+          "id": "star",
+          "title": "Star (étoile)",
+          "asset": "layers/markings/Friesian/star.png"
+        },
+        {
+          "id": "diamond",
+          "title": "Diamond (lozange)",
+          "asset": "layers/markings/Friesian/diamond.png"
+        },
+        {
+          "id": "heart",
+          "title": "Heart (cœur)",
+          "asset": "layers/markings/Friesian/heart.png"
+        },
+        {
+          "id": "snip",
+          "title": "Snip (pelote)",
+          "asset": "layers/markings/Friesian/snip.png"
+        },
+        {
+          "id": "star-snip",
+          "title": "Star and snip",
+          "asset": "layers/markings/Friesian/star-snip.png"
+        },
+        {
+          "id": "bald",
+          "title": "Bald face (grosse liste)",
+          "asset": "layers/markings/Friesian/bald.png"
+        },
+        {
+          "id": "crescent",
+          "title": "Crescent (croissant)",
+          "asset": "layers/markings/Friesian/crescent.png"
+        }
+      ]
+    },
+    {
       "id": "christmas-snowflakes-selle-francais",
       "title": "Noël – Flocons",
       "order": 35,
@@ -955,7 +1064,9 @@
         "equipment",
         "coat-arabian",
         "coat-selle-francais",
-        "coat-paint-horse"
+        "coat-paint-horse",
+        "coat-friesian",
+        "markings-friesian"
       ]
     },
     {
@@ -977,7 +1088,9 @@
         "mane",
         "equipment",
         "coat-selle-francais",
-        "coat-paint-horse"
+        "coat-paint-horse",
+        "coat-friesian",
+        "markings-friesian"
       ]
     },
     {
@@ -1005,7 +1118,9 @@
         "markings-paint-horse",
         "mane",
         "equipment",
-        "coat-paint-horse"
+        "coat-paint-horse",
+        "coat-friesian",
+        "markings-friesian"
       ]
     },
     {
@@ -1032,6 +1147,38 @@
         "markings-arabian",
         "markings-selle-francais",
         "mane",
+        "equipment",
+        "coat-friesian",
+        "markings-friesian"
+      ]
+    },
+    {
+      "id": "body-not-painted-friesian",
+      "description": "Friesian coats carry the full silhouette; the build axis is selection-only",
+      "when": { "body": "friesian" },
+      "hide": ["body"]
+    },
+    {
+      "id": "friesian-hides-other-coats",
+      "description": "Friesian coats are used for the Friesian build",
+      "when": { "body": "friesian" },
+      "hide": [
+        "coat",
+        "coat-foal",
+        "coat-lusitano",
+        "coat-arabian",
+        "coat-selle-francais",
+        "coat-paint-horse",
+        "pie",
+        "pie-foal",
+        "pie-paint-horse",
+        "markings",
+        "markings-foal",
+        "markings-lusitano",
+        "markings-arabian",
+        "markings-selle-francais",
+        "markings-paint-horse",
+        "mane",
         "equipment"
       ]
     },
@@ -1045,7 +1192,8 @@
           "lusitano",
           "arabian",
           "selle-francais",
-          "paint-horse"
+          "paint-horse",
+          "friesian"
         ]
       },
       "hide": ["mane"]
@@ -1059,7 +1207,8 @@
         "coat-lusitano",
         "coat-arabian",
         "coat-selle-francais",
-        "coat-paint-horse"
+        "coat-paint-horse",
+        "coat-friesian"
       ]
     },
     {
@@ -1071,7 +1220,8 @@
         "coat-lusitano",
         "coat-arabian",
         "coat-selle-francais",
-        "coat-paint-horse"
+        "coat-paint-horse",
+        "coat-friesian"
       ]
     },
     {
@@ -1086,6 +1236,7 @@
         "markings-arabian",
         "markings-selle-francais",
         "markings-paint-horse",
+        "markings-friesian",
         "equipment"
       ]
     },
@@ -1104,7 +1255,8 @@
         "markings-lusitano",
         "markings-arabian",
         "markings-selle-francais",
-        "markings-paint-horse"
+        "markings-paint-horse",
+        "markings-friesian"
       ]
     },
     {
@@ -1133,7 +1285,14 @@
       "id": "christmas-selle-francais-only",
       "description": "Christmas decorations are authored for the Selle Français silhouette only",
       "when": {
-        "body": ["standard", "foal", "lusitano", "arabian", "paint-horse"]
+        "body": [
+          "standard",
+          "foal",
+          "lusitano",
+          "arabian",
+          "paint-horse",
+          "friesian"
+        ]
       },
       "hide": [
         "christmas-snowflakes-selle-francais",

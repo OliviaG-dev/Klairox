@@ -53,6 +53,7 @@ export function isMarkingOverlayLayer(layerId: string): boolean {
     layerId === 'markings-arabian' ||
     layerId === 'markings-selle-francais' ||
     layerId === 'markings-paint-horse' ||
+    layerId === 'markings-friesian' ||
     layerId === 'christmas-snowflakes-selle-francais'
   );
 }

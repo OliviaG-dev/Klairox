@@ -53,8 +53,8 @@ describe('loadPlugin', () => {
     const plugin = await loadPlugin(EXAMPLE_PLUGIN_DIR);
 
     expect(plugin.manifest.name).toBe('horse');
-    expect(plugin.manifest.layers).toHaveLength(21);
-    expect(plugin.manifest.constraints).toHaveLength(21);
+    expect(plugin.manifest.layers).toHaveLength(23);
+    expect(plugin.manifest.constraints).toHaveLength(23);
     const christmasLayers = [
       ['christmas-snowflakes-selle-francais', 'snowflakes'],
       ['christmas-stars-selle-francais', 'stars'],
@@ -79,6 +79,9 @@ describe('loadPlugin', () => {
     expect(
       plugin.index.layers.get('markings-paint-horse')?.options,
     ).toHaveLength(10);
+    expect(plugin.index.layers.get('markings-friesian')?.options).toHaveLength(
+      10,
+    );
     expect(plugin.index.layers.get('coat')?.blendMode).toBe('normal');
     expect(plugin.index.layers.get('body')?.options.map((o) => o.id)).toEqual([
       'standard',
@@ -87,6 +90,7 @@ describe('loadPlugin', () => {
       'arabian',
       'selle-francais',
       'paint-horse',
+      'friesian',
     ]);
     expect(
       plugin.index.layers.get('coat-selle-francais')?.options,
@@ -94,6 +98,7 @@ describe('loadPlugin', () => {
     expect(plugin.index.layers.get('coat-paint-horse')?.options).toHaveLength(
       9,
     );
+    expect(plugin.index.layers.get('coat-friesian')?.options).toHaveLength(6);
     expect(plugin.index.layers.get('coat-lusitano')?.options).toHaveLength(9);
     expect(plugin.index.layers.get('body')?.options[0]?.title).toBe(
       'Standard-OC',

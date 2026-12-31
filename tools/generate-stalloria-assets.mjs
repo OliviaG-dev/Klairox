@@ -180,6 +180,12 @@ function buildJobs() {
     }
   }
 
+  // Friesian is black only: mane and tail are in the coat, with no pie or markings.
+  jobs.push({
+    name: 'stalloria-friesian-black-pie-none-mark-none',
+    selection: { body: 'friesian', 'coat-friesian': 'black' },
+  });
+
   // Arabian coats include mane and tail. There is no pie overlay.
   const ARABIAN_MARKINGS = MARKING_CHOICES.filter(
     (marking) => marking !== 'bald',

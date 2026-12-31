@@ -9,7 +9,8 @@ interface PanelLayer {
 /**
  * Drop a hidden layer when another layer with the same title is shown,
  * when an earlier hidden twin already represents the group, or when a
- * Christmas overlay does not apply to the current build.
+ * Christmas, pie, or face-marking overlay does not apply to the current
+ * build.
  */
 export function visiblePanelLayers<T extends PanelLayer>(
   layers: readonly T[],
@@ -30,8 +31,21 @@ export function visiblePanelLayers<T extends PanelLayer>(
       return false;
     }
 
+    if (isPieOrMarkingLayer(layer.id)) {
+      return false;
+    }
+
     return twins[0] === layer;
   });
+}
+
+function isPieOrMarkingLayer(layerId: string): boolean {
+  return (
+    layerId === 'pie' ||
+    layerId.startsWith('pie-') ||
+    layerId === 'markings' ||
+    layerId.startsWith('markings-')
+  );
 }
 
 @Component({

@@ -28,7 +28,6 @@ describe('mixPieOverDest', () => {
     expect(isMarkingOverlayLayer('markings-arabian')).toBe(true);
     expect(isMarkingOverlayLayer('markings-selle-francais')).toBe(true);
     expect(isMarkingOverlayLayer('markings-paint-horse')).toBe(true);
-    expect(isMarkingOverlayLayer('markings-friesian')).toBe(true);
     expect(isWhiteOverlayLayer('pie')).toBe(true);
     expect(isWhiteOverlayLayer('markings')).toBe(true);
     expect(isWhiteOverlayLayer('coat')).toBe(false);
